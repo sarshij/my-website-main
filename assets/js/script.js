@@ -1,19 +1,11 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-// Lenis removed — native browser scroll is used for maximum smoothness.
-// The browser compositor handles scroll at the display's native refresh rate
-// (up to 120Hz on modern devices) with zero JS overhead.
-
-gsap.registerPlugin(ScrollTrigger);
+// GSAP & ScrollTrigger are dynamically imported ONLY on desktop after load
+// to protect mobile FCP/LCP/TBT (saves ~110 KB of JS parse/compile on phones).
 
 // Prevent browser scroll restoration — forces page to start at top
 if ('scrollRestoration' in history) {
   history.scrollRestoration = 'manual';
 }
 window.scrollTo(0, 0);
-
-// Connect native scroll events to GSAP ScrollTrigger on all devices
-window.addEventListener('scroll', () => ScrollTrigger.update(), { passive: true });
 
 // 🚀 Vercel Serverless API - Instant response, no cold starts!
 const BACKEND_URL = "https://portfoli-contact.vercel.app";
@@ -138,154 +130,102 @@ if (typingText && !isLowPerf) {
 const animDuration = isLowPerf ? 0.5 : 1.5;
 const animDelay = isLowPerf ? 0.1 : 0.3;
 
-// 🚀 Optimized Hero Animations - Unified & Smooth
-// Wrapped in window.load to ensure Tailwind CSS is fully applied before GSAP calculates positions
-window.addEventListener("load", () => {
-    // Check if GSAP is loaded
-    if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {
-        console.warn("GSAP/ScrollTrigger not loaded yet. Waiting...");
-        return;
-    }
+// 🚀 Hero is immediately visible on first paint for instant LCP.
+// Heavy GSAP + ScrollTrigger (~110 KB) is deferred & loaded ONLY on desktop after load.
+if (!isLowPerf) {
+  window.addEventListener("load", () => {
+    const schedule = window.requestIdleCallback || ((fn) => setTimeout(fn, 150));
+    schedule(async () => {
+      try {
+        const [{ default: gsap }, { ScrollTrigger }] = await Promise.all([
+          import("gsap"),
+          import("gsap/ScrollTrigger"),
+        ]);
+        gsap.registerPlugin(ScrollTrigger);
+        window.addEventListener("scroll", () => ScrollTrigger.update(), { passive: true });
 
-    // 🚀 Performance Optimization: Simpler animations for mobile/low-perf
-    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-
-    if (isLowPerf) {
-        // Mobile/LowPerf: Simple fades (no x/y shifts to prevent jank)
-        tl.fromTo(".hero-content-left", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 })
-          .fromTo(".hero-image-right", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, "<0.1")
-          .fromTo(".hero-title", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, "<0.1")
-          .fromTo(".typing-text", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, "<0.1")
-          .fromTo(".profile-link", { autoAlpha: 0 }, { autoAlpha: 1, stagger: 0.1, duration: 0.5 }, "<0.1");
-    } else {
-        // Desktop High-Perf: Full 3D/Position effects
-        tl.fromTo(".hero-content-left",
-            { x: -30, autoAlpha: 0 },
-            { x: 0, autoAlpha: 1, duration: 1 }
-        )
-        .fromTo(".hero-image-right",
-            { x: 30, autoAlpha: 0 },
-            { x: 0, autoAlpha: 1, duration: 1 },
-            "<0.1"
-        )
-        .fromTo(".hero-title",
-            { y: 30, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.8 },
-            "<0.2"
-        )
-        .fromTo(".typing-text",
-            { y: 20, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, duration: 0.8 },
-            "<0.1"
-        )
-        .fromTo(".profile-link",
-            { y: 20, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, stagger: 0.05, duration: 0.5 },
-            "<0.2"
-        );
-    }
-
-    gsap.utils.toArray(".card").forEach((card) => {
-        gsap.fromTo(
+        gsap.utils.toArray(".card").forEach((card) => {
+          gsap.fromTo(
             card,
-            { y: 30, autoAlpha: 0 }, // autoAlpha handles opacity + visibility
+            { y: 24, opacity: 0.85 },
             {
-            y: 0,
-            autoAlpha: 1,
-            duration: isLowPerf ? 0.4 : 0.6,
-            ease: "power2.out",
-            scrollTrigger: {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              ease: "power2.out",
+              scrollTrigger: {
                 trigger: card,
-                start: "top 90%",
-                toggleActions: "play none none reverse",
-            },
+                start: "top 92%",
+                toggleActions: "play none none none",
+              },
             }
-        );
-    });
+          );
+        });
 
-    gsap.fromTo(
-        ".about-photo-enhanced",
-        { scale: 0.9, autoAlpha: 0 }, // Simplified start state
-        {
+        gsap.fromTo(
+          ".about-photo-enhanced",
+          { scale: 0.94 },
+          {
             scale: 1,
-            autoAlpha: 1,
-            duration: 0.8,
+            duration: 0.7,
             ease: "back.out(1.2)",
             scrollTrigger: {
-            trigger: ".about-photo-enhanced",
-            start: "top 85%",
-            toggleActions: "play none none reverse",
+              trigger: ".about-photo-enhanced",
+              start: "top 85%",
+              toggleActions: "play none none none",
             },
-        }
-    );
-
-    gsap.utils.toArray(".timeline-item").forEach((item, index) => {
-    // 💡 Performance Optimization: Skip complex slide-ins on mobile for smoother scrolling
-    if (isLowPerf) {
-        gsap.fromTo(
-        item,
-        { autoAlpha: 0 },
-        {
-            autoAlpha: 1,
-            duration: 0.5,
-            scrollTrigger: {
-            trigger: item,
-            start: "top 90%",
-            toggleActions: "play none none reverse",
-            },
-        }
+          }
         );
-    } else {
-        gsap.fromTo(
-        item,
-        { x: index % 2 === 0 ? -60 : 60, autoAlpha: 0 },
-        {
-            x: 0,
-            autoAlpha: 1,
-            duration: 0.7,
-            ease: "power2.out",
-            scrollTrigger: {
-            trigger: item,
-            start: "top 85%",
-            toggleActions: "play none none reverse",
-            },
-        }
-        );
-    }
-    });
 
-    gsap.utils.toArray(".circuit-line").forEach((line) => {
-    gsap.fromTo(
-        line,
-        { scaleX: 0 },
-        {
-        scaleX: 1,
-        duration: 1,
-        ease: "power2.inOut",
-        scrollTrigger: {
-            trigger: line,
-            start: "top 85%",
-            toggleActions: "play none none reverse",
-            },
-        }
-        );
-    });
+        gsap.utils.toArray(".timeline-item").forEach((item, index) => {
+          gsap.fromTo(
+            item,
+            { x: index % 2 === 0 ? -40 : 40 },
+            {
+              x: 0,
+              duration: 0.65,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: item,
+                start: "top 85%",
+                toggleActions: "play none none none",
+              },
+            }
+          );
+        });
 
-    // Force refresh to ensure positions are correct after all resources loaded
+        gsap.utils.toArray(".circuit-line").forEach((line) => {
+          gsap.fromTo(
+            line,
+            { scaleX: 0 },
+            {
+              scaleX: 1,
+              duration: 0.9,
+              ease: "power2.inOut",
+              scrollTrigger: {
+                trigger: line,
+                start: "top 85%",
+                toggleActions: "play none none none",
+              },
+            }
+          );
+        });
 
-    // Slight delay to ensure paint is done
-    setTimeout(() => ScrollTrigger.refresh(), 100);
-});
-// Only enable 3D hover effects on High Perf Desktop to save battery/perf
-if (!isLowPerf) {
-    document.querySelectorAll(".card-3d").forEach((card) => {
-    card.addEventListener("mouseenter", () => {
-        gsap.to(card, { scale: 1.03, duration: 0.2, ease: "power2.out" });
+        document.querySelectorAll(".card-3d").forEach((card) => {
+          card.addEventListener("mouseenter", () => {
+            gsap.to(card, { scale: 1.03, duration: 0.2, ease: "power2.out" });
+          });
+          card.addEventListener("mouseleave", () => {
+            gsap.to(card, { scale: 1, duration: 0.2, ease: "power2.out" });
+          });
+        });
+
+        setTimeout(() => ScrollTrigger.refresh(), 100);
+      } catch (err) {
+        console.warn("GSAP scroll animations unavailable:", err);
+      }
     });
-    card.addEventListener("mouseleave", () => {
-        gsap.to(card, { scale: 1, duration: 0.2, ease: "power2.out" });
-    });
-    });
+  });
 }
 document.addEventListener("DOMContentLoaded", () => {
   const submitBtn = document.querySelector(".submit-button");
@@ -960,10 +900,47 @@ function initProjectFilters() {
   });
 }
 
+function initTurnstileLazyLoader() {
+  const contactSection = document.getElementById("contact");
+  if (!contactSection) return;
+
+  let loaded = false;
+  const loadTurnstile = () => {
+    if (loaded) return;
+    loaded = true;
+    const s = document.createElement("script");
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js";
+    s.async = true;
+    s.defer = true;
+    document.head.appendChild(s);
+  };
+
+  if ("IntersectionObserver" in window) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          loadTurnstile();
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "400px 0px" }
+    );
+    obs.observe(contactSection);
+  } else {
+    window.addEventListener("load", loadTurnstile, { once: true });
+  }
+
+  document.getElementById("contactForm")?.addEventListener("focusin", loadTurnstile, { once: true });
+  document.querySelectorAll('a[href="#contact"]').forEach((a) =>
+    a.addEventListener("click", loadTurnstile, { once: true })
+  );
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initTerminalMode();
   initPerformanceObserver();
   initProjectFilters();
+  initTurnstileLazyLoader();
 });
 
 // Companion character replaced by AI Chatbot (smartbot.js)
@@ -1006,7 +983,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // ============================================================
 // SCROLL PROGRESS BAR
-// Updates CSS custom property --scroll-pct based on scroll position.
+// Updates CSS custom property --scroll-scale (0..1) for GPU scaleX.
 // The visual bar is 100% CSS via body::before in glassmorphism.css.
 // ============================================================
 (function initScrollProgress() {
@@ -1015,8 +992,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateScrollProgress() {
     const scrollTop = window.scrollY || root.scrollTop;
     const docHeight  = root.scrollHeight - root.clientHeight;
-    const pct = docHeight > 0 ? Math.min((scrollTop / docHeight) * 100, 100) : 0;
-    root.style.setProperty('--scroll-pct', pct.toFixed(2) + '%');
+    const scale = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+    root.style.setProperty('--scroll-scale', scale.toFixed(4));
   }
 
   window.addEventListener('scroll', updateScrollProgress, { passive: true });

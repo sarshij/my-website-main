@@ -189,6 +189,10 @@
   position: relative;
 }
 
+.hero-image-right img {
+  opacity: 1 !important;
+}
+
 .skeleton img {
   opacity: 0;
   transition: opacity 0.35s ease-in-out;

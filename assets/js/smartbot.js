@@ -5,7 +5,7 @@
  * personality, voice support, draggable, persistent memory.
  */
 
-import athenaImg from '../img/Model/gothfixXL.webp';
+import athenaImg from '../img/Model/gothfixXL-sm.webp';
 
 class SmartBot {
   constructor() {
@@ -148,7 +148,7 @@ class SmartBot {
           </div>
         </div>
         <div class="smartbot-fab is-loading sk-bone" id="smartbotFab">
-          <img src="${athenaImg}" alt="AURA Chatbot" class="smartbot-fab-img" width="565" height="997">
+          <img src="${athenaImg}" alt="AURA Chatbot" class="smartbot-fab-img" width="300" height="529" loading="lazy" decoding="async">
           <span class="smartbot-fab-badge">AI</span>
         </div>
       </div>
@@ -431,9 +431,13 @@ class SmartBot {
   }
 }
 
-// Initialize on DOM ready
-document.addEventListener('DOMContentLoaded', () => {
+// Initialize immediately if DOM is already ready (when deferred after load)
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => {
+    new SmartBot();
+  });
+} else {
   new SmartBot();
-});
+}
 
 export default SmartBot;

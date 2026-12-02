@@ -1,4 +1,5 @@
 // CSS Imports for Vite bundling
+import './assets/css/icons.css';
 import './assets/css/style.css';
 import './assets/css/glassmorphism.css';
 import './assets/css/project-icons.css';
@@ -7,7 +8,7 @@ import './assets/css/skeleton-loader.css';
 import './assets/css/smartbot.css';
 import './assets/css/light-mode.css';
 
-// Skeleton controller — manages initial page reveal & media/fetch skeletons
+// Skeleton controller — manages media/Turnstile skeletons
 import './assets/js/skeleton-loader.js';
 
 // Core Site Interactions (critical — loaded immediately)
@@ -16,13 +17,15 @@ import './assets/js/script.js';
 // Premium Micro-interactions (cursor, ripple, counters — needed on first paint)
 import './assets/js/micro-interactions.js';
 
-// AI Chatbot (Athena) — loaded immediately so it's always available
-import './assets/js/smartbot.js';
-
-// Defer non-critical JS to after first paint to improve FCP/LCP
+// Defer non-critical JS to after first paint to improve FCP/LCP/TBT
 window.addEventListener('load', () => {
-  // Project lightbox — only activates on card click, no need to block initial load
-  import('./assets/js/project-lightbox.js');
+  const schedule = window.requestIdleCallback || ((fn) => setTimeout(fn, 150));
+
+  // Project lightbox — only activates on card click
+  schedule(() => import('./assets/js/project-lightbox.js'));
+
+  // AI Chatbot (AURA) — defer so it doesn't compete with hero LCP or initial TBT
+  setTimeout(() => import('./assets/js/smartbot.js'), 600);
 });
 
 // 3D Background: only on desktop (pointer:fine) to protect mobile PageSpeed score.

@@ -304,14 +304,19 @@
 }
 
 /* ─── Responsive ─── */
-@media (max-width: 768px) {
+@media (max-width: 1023px), (pointer: coarse) {
   .glass-luxury::before,
   .gradient-border::before {
     display: none;
   }
   .scanlines,
   .noise-overlay {
-    opacity: 0.02;
+    display: none !important;
+  }
+  .glass-luxury,
+  .glass-mega {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
   }
 }
 

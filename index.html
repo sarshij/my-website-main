@@ -131,85 +131,47 @@
         ]
       }
     </script>
-    <!-- GSAP & ScrollTrigger: bundled by Vite from node_modules — no CDN needed -->
-    <!-- vanilla-tilt: removed (replaced by CSS/GSAP hover effects) -->
-    <!-- Font Awesome: bundled inside style.css — no CDN needed -->
-    <!-- Fonts are now self-hosted via @font-face in style.css -->
-    <script
-      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
-      async
-      defer
-    ></script>
+    <!-- Turnstile & GA are deferred/lazy-loaded so they don't block initial mobile paint/TBT -->
     <link rel="dns-prefetch" href="https://challenges.cloudflare.com">
     <link rel="dns-prefetch" href="https://www.googletagmanager.com">
 
-    <link rel="preconnect" href="https://www.googletagmanager.com" crossorigin>
-
-    <!-- Critical First-Paint Skeleton Shell (renders before external CSS/JS arrive) -->
-    <style id="skeleton-critical-css">
-      html,body{background:#05050a;margin:0}
-      .site-skeleton{position:fixed;inset:0;z-index:99990;background:#05050a;display:flex;overflow:hidden;opacity:1;visibility:visible;transition:opacity .35s ease,visibility .35s ease}
-      .site-skeleton.is-hiding{opacity:0;visibility:hidden;pointer-events:none}
-      .sk-bone{position:relative;overflow:hidden;background:rgba(20,22,38,.82);border:1px solid rgba(255,255,255,.04);border-radius:10px}
-      .sk-bone::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent 0%,rgba(138,43,226,.22) 38%,rgba(0,206,209,.16) 54%,transparent 100%);animation:sk-shimmer 1.5s cubic-bezier(.4,0,.2,1) infinite}
-      .sk-circle{border-radius:9999px}.sk-pill{border-radius:9999px}.sk-line{height:14px;border-radius:8px}
-      .site-skeleton-sidebar{width:280px;flex-shrink:0;height:100vh;background:rgba(13,16,30,.94);border-right:1px solid rgba(0,206,209,.14);padding:2rem 1.5rem;display:flex;flex-direction:column;align-items:center;gap:1rem;box-sizing:border-box}
-      .site-skeleton-nav{width:100%;display:flex;flex-direction:column;gap:.75rem;margin-top:1.25rem}
-      .site-skeleton-main{position:relative;flex:1;height:100vh;display:flex;align-items:center;overflow:hidden}
-      .site-skeleton-hero-left{position:relative;z-index:2;width:100%;padding:28vh 4rem 2rem;display:flex;flex-direction:column;align-items:flex-start;gap:1.25rem;height:100%;box-sizing:border-box}
-      .site-skeleton-hero-right{position:absolute;top:0;right:0;width:50%;height:100vh;border-radius:0;border:none;opacity:.55}
-      .site-skeleton-socials{display:flex;gap:1.25rem;margin:.5rem 0}
-      .site-skeleton-mobile-bar{display:none}
-      @keyframes sk-shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
-      @media (max-width:1023px){
-        .site-skeleton-sidebar{display:none}
-        .site-skeleton-mobile-bar{position:fixed;top:16px;left:16px;right:16px;z-index:3;display:flex;justify-content:space-between;align-items:center}
-        .site-skeleton-hero-right{width:100%;opacity:.4}
-        .site-skeleton-hero-left{justify-content:flex-end;padding:0 1.5rem 15vh}
+    <!-- Critical Above-the-Fold CSS (enables instant FCP/LCP while full CSS loads async) -->
+    <style id="critical-css">
+      *,::before,::after{box-sizing:border-box}
+      html{background:#05050a;scroll-behavior:smooth}
+      body{margin:0;background:#05050a;color:#fff;font-family:"Fira Code",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;overflow-x:hidden}
+      img{display:block;max-width:100%;height:auto}
+      .hidden{display:none}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.inline-block{display:inline-block}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-start{justify-content:flex-start}.relative{position:relative}.absolute{position:absolute}.min-h-screen{min-height:100vh}.w-full{width:100%}.h-full{height:100%}.overflow-hidden{overflow:hidden}.z-10{z-index:10}.z-20{z-index:20}.pointer-events-none{pointer-events:none}.select-none{user-select:none}
+      .m-0{margin:0}.mb-2{margin-bottom:.5rem}.mb-4{margin-bottom:1rem}.mb-6{margin-bottom:1.5rem}.mt-2{margin-top:.5rem}.mr-3{margin-right:.75rem}.ml-3{margin-left:.75rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-x-6>:not([hidden])~:not([hidden]){margin-left:1.5rem}
+      .text-lg{font-size:1.125rem;line-height:1.75rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}
+      .fa,.fab,.fas{display:inline-block;width:1em;height:1em;vertical-align:-0.125em;flex-shrink:0}
+      @media(min-width:768px){.md\:hidden{display:none}.md\:inline-block{display:inline-block}.md\:mb-8{margin-bottom:2rem}.md\:mb-10{margin-bottom:2.5rem}.md\:text-2xl{font-size:1.5rem;line-height:2rem}}
+      @media(min-width:1024px){body{padding-left:280px}.hamburger-btn{display:none!important}.lg\:text-3xl{font-size:1.875rem;line-height:2.25rem}}
+      .sidebar{position:fixed;top:0;left:0;width:280px;height:100vh;background:rgba(15,15,25,.92);border-right:1px solid rgba(0,206,209,.25);display:flex;flex-direction:column;z-index:1000;overflow-y:auto}
+      .sidebar-header{padding:2rem 1.5rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.05)}
+      .sidebar-profile-container{position:relative;width:100px;height:100px;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center}
+      .sidebar-avatar-wrapper{width:70px;height:70px;border-radius:50%;overflow:hidden}
+      .sidebar-hologram-avatar{width:100%;height:100%;object-fit:cover}
+      .hamburger-btn{position:fixed;top:20px;left:20px;z-index:2000;background:rgba(10,10,20,.85);border:1px solid rgba(138,43,226,.6);border-radius:10px;width:46px;height:46px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+      .hamburger-line{width:24px;height:2px;background:linear-gradient(to right,#8a2be2,#00ced1);border-radius:3px}
+      #home{min-height:100vh;display:flex;position:relative;overflow:hidden}
+      .hero-content-left{position:relative;z-index:10;display:flex;flex-direction:column;justify-content:flex-start;width:100%;padding:28vh 4rem 0}
+      .hero-image-right{position:absolute;top:0;right:0;width:50%;height:100vh;z-index:1;overflow:hidden}
+      .full-body-img{width:100%;height:100%;object-fit:cover;object-position:center top}
+      .hero-title{font-size:clamp(2.2rem,6vw,3.75rem);font-weight:900;line-height:1.2;margin:0;color:#fffef5}
+      .neon-cyan{color:#00fafe}
+      .cyber-download-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:14px 36px;font-size:.95rem;font-weight:700;color:#00ced1;border:2px solid rgba(0,206,209,.45);border-radius:50px;text-decoration:none;letter-spacing:2px;text-transform:uppercase}
+      @media(max-width:1023px){
+        .sidebar{transform:translateX(-100%);width:270px}
+        .hero-image-right{width:100%;left:0;right:0}
+        .full-body-img{object-position:70% top}
+        .hero-content-left{height:100vh;padding:0 1.5rem 15vh;justify-content:flex-end;align-items:flex-start;text-align:left}
+        .hero-title{font-size:clamp(2.2rem,10vw,3.2rem);line-height:1.3}
+        #home::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:70%;background:linear-gradient(to top,rgba(5,5,10,.92) 0%,rgba(5,5,10,.6) 40%,transparent 100%);pointer-events:none;z-index:5}
       }
-      @media (prefers-reduced-motion:reduce){.sk-bone::after{animation:none!important;transform:none!important}}
     </style>
   </head>
   <body class="dark bg-transparent">
-    <!-- Boneyard-style Layout-Matched Initial Skeleton -->
-    <div id="siteSkeleton" class="site-skeleton" aria-hidden="true">
-      <div class="site-skeleton-sidebar">
-        <div class="sk-bone sk-circle" style="width:92px;height:92px;"></div>
-        <div class="sk-bone sk-line" style="width:120px;height:20px;"></div>
-        <div class="sk-bone sk-line" style="width:155px;height:12px;"></div>
-        <div class="sk-bone sk-pill" style="width:60px;height:30px;margin-top:.25rem;"></div>
-        <div class="site-skeleton-nav">
-          <div class="sk-bone" style="width:100%;height:42px;"></div>
-          <div class="sk-bone" style="width:100%;height:42px;"></div>
-          <div class="sk-bone" style="width:100%;height:42px;"></div>
-          <div class="sk-bone" style="width:100%;height:42px;"></div>
-          <div class="sk-bone" style="width:100%;height:42px;"></div>
-          <div class="sk-bone" style="width:100%;height:42px;"></div>
-        </div>
-        <div class="sk-bone sk-line" style="width:110px;height:11px;margin-top:auto;"></div>
-      </div>
-      <div class="site-skeleton-main">
-        <div class="site-skeleton-mobile-bar">
-          <div class="sk-bone" style="width:46px;height:46px;"></div>
-          <div class="sk-bone sk-pill" style="width:60px;height:30px;"></div>
-        </div>
-        <div class="site-skeleton-hero-left">
-          <div class="sk-bone" style="width:min(460px,82vw);height:56px;"></div>
-          <div class="sk-bone sk-line" style="width:min(380px,74vw);height:24px;"></div>
-          <div class="site-skeleton-socials">
-            <div class="sk-bone sk-circle" style="width:36px;height:36px;"></div>
-            <div class="sk-bone sk-circle" style="width:36px;height:36px;"></div>
-            <div class="sk-bone sk-circle" style="width:36px;height:36px;"></div>
-            <div class="sk-bone sk-circle" style="width:36px;height:36px;"></div>
-            <div class="sk-bone sk-circle" style="width:36px;height:36px;"></div>
-            <div class="sk-bone sk-circle" style="width:36px;height:36px;"></div>
-          </div>
-          <div class="sk-bone sk-pill" style="width:170px;height:50px;"></div>
-        </div>
-        <div class="sk-bone site-skeleton-hero-right"></div>
-      </div>
-    </div>
-
     <!-- WebGL Canvas for 3D Background -->
     <canvas id="webgl-canvas"></canvas>
     <div class="noise-overlay"></div>
@@ -231,13 +193,14 @@
         <div class="sidebar-profile-container">
           <div class="sidebar-avatar-wrapper skeleton">
             <img
-              src="assets/img/me.webp"
+              src="assets/img/me-avatar.webp"
               alt="Sarshij Karn"
               class="sidebar-hologram-avatar"
               loading="lazy"
               decoding="async"
-              width="100"
-              height="100"
+              fetchpriority="low"
+              width="70"
+              height="70"
             />
             <div class="avatar-scanline"></div>
           </div>
@@ -414,7 +377,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-4 mt-2 sm:mt-4">
             <a
-              href="assets/Sarshij-Karn-Resume.pdf?v=20261126101300"
+              href="assets/Sarshij-Karn-Resume.pdf?v=20261202215058"
               download="Sarshij-Karn-Resume.pdf"
               class="cyber-download-btn magnetic-btn w-full sm:w-auto"
               ><span class="btn-text">RESUME</span
@@ -422,19 +385,30 @@
             ></a>
           </div>
         </div>
-        <div class="hero-image-right pointer-events-none select-none relative min-h-screen skeleton" style="aspect-ratio: 600/900;">
-          <!-- 3D Scene background removed for cleaner look and better performance -->
-
+        <div class="hero-image-right pointer-events-none select-none relative min-h-screen" style="aspect-ratio: 800/1200;">
           <div class="hero-img-overlay z-10"></div>
-          <img
-            src="assets/img/HomepageFix.webp"
-            alt="Sarshij Karn — Electronics and AI Engineer from Nepal"
-            class="full-body-img relative z-20"
-            fetchpriority="high"
-            decoding="async"
-            width="600"
-            height="900"
-          />
+          <picture class="block w-full h-full relative z-20">
+            <source
+              type="image/avif"
+              srcset="assets/img/HomepageFix-480.avif 480w, assets/img/HomepageFix-800.avif 800w"
+              sizes="(max-width: 1023px) 100vw, 50vw"
+            />
+            <source
+              type="image/webp"
+              srcset="assets/img/HomepageFix-480.webp 480w, assets/img/HomepageFix-800.webp 800w"
+              sizes="(max-width: 1023px) 100vw, 50vw"
+            />
+            <img
+              src="assets/img/HomepageFix-800.webp"
+              alt="Sarshij Karn — Electronics and AI Engineer from Nepal"
+              class="full-body-img"
+              fetchpriority="high"
+              loading="eager"
+              decoding="async"
+              width="800"
+              height="1200"
+            />
+          </picture>
         </div>
         <div
           class="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce z-20"
@@ -530,13 +504,13 @@
                   <div class="projection-lens group">
                     <div class="projection-image-container skeleton">
                       <img
-                        src="assets/img/me.webp"
+                        src="assets/img/me-profile.webp"
                         alt="Sarshij Karn"
                         class="projected-profile-img"
                         loading="lazy"
                         decoding="async"
-                        width="400"
-                        height="400"
+                        width="260"
+                        height="260"
                       />
                       <div class="projection-noise"></div>
                     </div>
@@ -1487,38 +1461,20 @@
 
     <script type="module" src="/main.js"></script>
 
-    <!-- 🛡️ Failsafe: Ensure site is never stuck on a skeleton/black screen if JS fails -->
-    <script>
-      setTimeout(() => {
-        const siteSkeleton = document.getElementById('siteSkeleton');
-        if (siteSkeleton) {
-          siteSkeleton.classList.add('is-hiding');
-          setTimeout(() => siteSkeleton.remove(), 400);
-        }
-
-        const hiddenElements = document.querySelectorAll('.hero-content-left, .hero-image-right, .hero-title, .typing-text, .social-icon');
-
-        // 1. Force Body Visibility (in case GSAP 'from' tween stuck)
-        if (document.body.style.opacity === '0') {
-            document.body.style.opacity = '1';
-        }
-
-        // 2. Force Hero Elements Visibility
-        hiddenElements.forEach(el => {
-          if (getComputedStyle(el).opacity === '0') {
-            el.style.opacity = '1';
-            el.style.visibility = 'visible';
-          }
-        });
-      }, 3500); // 3.5 seconds safety timeout
-    </script>
-    <!-- Google Analytics - Moved to bottom for better performance -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-16ZZWBCPC0"></script>
+    <!-- Google Analytics — deferred past load/idle so 3rd-party JS doesn't add mobile TBT -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-16ZZWBCPC0');
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-16ZZWBCPC0';
+          document.head.appendChild(s);
+        }, 1500);
+      }, { once: true });
     </script>
   </body>
 </html>
