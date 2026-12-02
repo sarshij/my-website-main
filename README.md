@@ -415,8 +415,41 @@ Open `index.html` → **Line 1269**:
 npm run dev
 ```
 
-Visit: `http://localhost:3000` (Vite will start a local dev server with Hot Module Replacement).
+#### Local Development
 
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Vite will display the local development URL in your terminal. By default, Vite uses port `5173`.
+
+Open the displayed URL in your browser.
+
+The development server supports Hot Module Replacement (HMR), allowing supported changes to appear without manually refreshing the entire page.
+
+#### Production Build
+
+Generate an optimized production build:
+
+```bash
+npm run build
+```
+
+The generated production files are placed in the `dist/` directory.
+
+#### Preview Production Build
+
+To preview the generated production build locally:
+
+```bash
+npm run preview
+```
+
+Open the URL displayed in your terminal.
+
+**Note:** Local development and production preview are different environments. Always verify important changes in the production preview before deploying.
 #### **Production Deployment:**
 
 ```bash
